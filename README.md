@@ -1,29 +1,90 @@
 # 🧠 IDFC DocAI — Intelligent Invoice Extraction & Validation System
 
-A powerful document AI pipeline for automated extraction, validation, and processing of invoice data from images and PDFs. Combines EasyOCR, Google Gemini LLM, and YOLOv8 object detection for accurate field extraction and signature/stamp detection.
+End-to-end Document AI pipeline for extracting structured data from tractor invoices (PDF & Images) using OCR, LLM, and YOLOv8.
 
-## Features
+---
 
-- **Multi-Format Support**: Process JPG, PNG, and PDF documents
-- **Advanced OCR**: EasyOCR with configurable language support
-- **LLM-Powered Extraction**: Google Gemini 2.0 Flash for intelligent field extraction
-- **Signature & Stamp Detection**: YOLOv8-based detection with bounding boxes
-- **Field Validation**: Built-in validators for data quality assurance
-- **Cost Tracking**: Real-time cost estimation for API usage
-- **Batch Processing**: Handle multiple documents efficiently
-- **Confidence Scoring**: Get reliability metrics for extracted fields
+## 🚀 Use Case
 
-## Quick Start
+Automated extraction and validation of tractor invoice data for IDFC hackathon:
 
-### Prerequisites
+- Dealer Name (fuzzy match)
+- Model Name (exact match)
+- Horse Power (exact match)
+- Asset Cost (exact match)
+- Dealer Signature (YOLO + IoU)
+- Dealer Stamp (YOLO + IoU)
 
-- Python 3.8+
-- CUDA-capable GPU (optional, but recommended for OCR)
-- Google Gemini API key
+---
 
-### Installation
+## 📊 Dataset
 
-1. Clone the repository:
+We use a publicly available invoice dataset for training and evaluation:
+
+🔗 **Kaggle Dataset:**  
+https://www.kaggle.com/datasets/keshavgoyal1404/invoice-dataset
+
+### Download Dataset
+
+```bash
+kaggle datasets download -d keshavgoyal1404/invoice-dataset
+unzip invoice-dataset.zip -d dataset/
+```
+
+---
+
+## 🏗️ Architecture Pipeline
+
+```
+PDF / Image
+   ↓
+PDF → Image Conversion
+   ↓
+OCR (EasyOCR)
+   ↓
+LLM Reasoning (Gemini)
+   ↓
+YOLOv8 Detection (Signature + Stamp)
+   ↓
+Validation + Confidence Scoring
+   ↓
+Structured JSON Output
+```
+
+---
+
+## ✨ Features
+
+- Supports PDF, JPG, PNG invoices
+- Printed + handwritten text extraction
+- Gemini LLM-based intelligent field extraction
+- YOLOv8 signature & stamp detection with bounding boxes
+- Confidence scoring per field
+- Cost & latency estimation
+- Modular and reproducible architecture
+- Hackathon-ready evaluation metrics
+
+---
+
+## 🖥️ Requirements
+
+```
+Python >= 3.8
+pip
+git
+```
+
+Optional:
+```
+CUDA GPU (recommended)
+```
+
+---
+
+## 📥 Installation
+
+### 1️⃣ Clone Repository
+
 ```bash
 git clone <your-repo-url>
 cd IDFC-DocAI
@@ -81,16 +142,113 @@ IDFC-DocAI/
 │   ├── config.py                 # Config loader
 │   ├── validators.py             # Field validation
 ├── config/
-│   └── default_config.yaml      # Configuration settings
-├── utils/
-│   ├── config.py                # Config loader
-│   ├── field_extractor.py       # Field extraction logic
-│   ├── llm_extractor.py         # Gemini API integration
-│   ├── signature_detector.py    # YOLOv8 signature/stamp detection
-│   └── validators.py            # Output validation
-├── sample_output/               # Example JSON outputs
-├── train/                       # Training scripts (if applicable)
-├── best.pt                      # YOLOv8 signature detector model
-├── yolov8n.pt                   # Base YOLOv8 model
-├── requirements.txt             # Python dependencies
-└── .gitignore                   # Git ignore rules
+│   └── default_config.yaml
+├── models/
+│   └── best.pt                   # YOLOv8 trained model
+├── train/                        # Sample invoices
+├── dataset/                      # Kaggle invoice dataset
+├── sample_output/
+├── requirements.txt
+└── README.md
+```
+
+---
+
+## ▶️ Run the Pipeline
+
+### 📸 Process Image
+
+```bash
+python executable.py train/sample_invoice.png
+```
+
+### 📄 Process PDF
+
+```bash
+python executable.py train/sample_invoice.pdf
+```
+
+---
+
+## 🧠 YOLOv8 Training (Signature & Stamp)
+
+### Dataset Structure
+
+```bash
+dataset/
+├── images/
+│   ├── train/
+│   ├── val/
+├── labels/
+│   ├── train/
+│   ├── val/
+└── data.yaml
+```
+
+### Train YOLOv8 Model
+
+```bash
+yolo task=detect mode=train model=yolov8n.pt data=dataset/data.yaml epochs=50 imgsz=640
+```
+
+### Copy Best Model
+
+```bash
+cp runs/detect/train/weights/best.pt models/best.pt
+```
+
+---
+
+## 📤 Sample Output
+
+```json
+{
+  "dealer_name": "Jai Kudargarhi Tractors",
+  "model_name": "YUVO TECH PLUS 405 DI",
+  "horse_power": 39,
+  "asset_cost": 770000,
+  "signature": {
+    "present": true,
+    "bbox": [319, 868, 455, 948]
+  },
+  "stamp": {
+    "present": true,
+    "bbox": [290, 821, 454, 985]
+  }
+}
+```
+
+---
+
+## 📊 Evaluation Metrics
+
+```
+Dealer Name     → fuzzy match
+Model Name      → exact match
+Horse Power     → exact match
+Asset Cost      → exact match
+Signature/Stamp → IoU > 0.5
+```
+
+---
+
+## ⏱️ Performance
+
+```
+Latency: 8–15 seconds per document
+Cost: $0.000005 – $0.00002 per document
+```
+
+---
+
+## 🏦 Hackathon Context
+
+```
+IDFC Hackathon — Tractor Invoice Extraction & Validation
+```
+
+---
+
+## 👨‍💻 Author
+
+Keshav Goyal
