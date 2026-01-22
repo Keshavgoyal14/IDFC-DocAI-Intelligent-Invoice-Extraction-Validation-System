@@ -1,0 +1,45 @@
+# Document AI Configuration
+
+# OCR Settings
+ocr:
+  engine: easyocr
+  languages:
+    - en
+  use_cuda: false
+
+# Detector Settings
+detector:
+  engine: yolov8
+  signature_threshold: 0.5
+  stamp_threshold: 0.5
+
+# LLM Settings (Gemini)
+llm:
+  enabled: true
+  model_name: gemini-2.0-flash
+  temperature: 0.2
+  max_tokens: 1024
+
+# Confidence Thresholds
+thresholds:
+  ocr_confidence: 0.3
+  entity_confidence: 0.6
+  field_confidence: 0.5
+  overall_confidence: 0.7
+
+# Cost Estimation
+cost:
+  cost_per_second: 0.000001
+  llm_cost: 0.000004
+  currency: USD
+
+# Processing Settings
+processing:
+  max_time_seconds: 30
+  batch_size: 4
+  num_workers: 1
+  
+# Output Settings
+output:
+  format: json
+  include_confidence: true
